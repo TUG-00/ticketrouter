@@ -28,9 +28,12 @@ def client(tmp_path, monkeypatch):
                 "inference_latency_ms": 5.0,
             }
 
+    # Replace the predictor constructor before FastAPI startup.
+    # This prevents tests from requiring trained model files.
+    import app.main as main_module
+    monkeypatch.setattr(main_module, "TicketPredictor", MockPredictor)
+
     with TestClient(app) as test_client:
-        # Override the real predictor after FastAPI lifespan startup
-        app.state.predictor = MockPredictor()
         yield test_client
 
 
